@@ -2,216 +2,243 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>zibi dev панель — Web & Python IDE</title>
-  <script src="https://jsdelivr.net"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>zibi.dev.panel — Studio IDE</title>
+  <meta name="description" content="zibi.dev.panel — онлайн-студия разработки сайтов на языке Zibi, HTML, CSS, JavaScript и Python.">
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --bg-main: #090b10;
+      --bg-panel: #11151f;
+      --bg-card: #181d2a;
+      --border: #262d3d;
+      --accent: #a855f7;
+      --text-main: #f1f5f9;
+      --text-muted: #8b949e;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #0b0e14;
-      color: #e6edf3;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
       display: flex;
       flex-direction: column;
       height: 100vh;
+      overflow: hidden;
     }
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 12px;
-      background: #131720;
-      border-bottom: 1px solid #252b38;
+      padding: 10px 14px;
+      background: rgba(17, 21, 31, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
       gap: 8px;
-      flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; }
     .brand-title {
       font-weight: 800;
-      font-size: 1rem;
-      background: linear-gradient(90deg, #a855f7, #38bdf8);
+      font-size: 1.05rem;
+      background: linear-gradient(135deg, #c084fc 0%, #38bdf8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .btn {
+    .run-btn {
+      background: linear-gradient(135deg, #22c55e, #10b981);
+      color: #fff;
       border: none;
-      padding: 7px 11px;
-      border-radius: 7px;
-      font-weight: 600;
-      font-size: 0.78rem;
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.82rem;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
     }
-    .btn:active { transform: scale(0.96); }
-    .btn-new { background: #1e293b; color: #38bdf8; border: 1px solid #334155; }
-    .btn-ai { background: linear-gradient(135deg, #9333ea, #6366f1); color: #fff; }
-    .btn-site { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
-    .btn-run { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
-
-    .panels-bar {
+    .run-btn:active { transform: scale(0.95); }
+    .toolbar {
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      background: #0d1017;
-      border-bottom: 1px solid #252b38;
-      overflow-x: auto;
-      font-size: 0.78rem;
+      padding: 8px 12px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
     }
-    .panel-chip {
-      background: #161b26;
-      color: #94a3b8;
-      padding: 4px 10px;
-      border-radius: 14px;
-      border: 1px solid #252b38;
+    .panels-scroll { display: flex; gap: 6px; overflow-x: auto; flex: 1; }
+    .panels-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
       cursor: pointer;
       white-space: nowrap;
     }
-    .panel-chip.active {
-      background: #2e1065;
-      color: #e9d5ff;
-      border-color: #a855f7;
+    .chip.active {
+      background: rgba(168, 85, 247, 0.18);
+      color: #f3e8ff;
+      border-color: var(--accent);
     }
-
-    .tabs {
-      display: flex;
-      background: #0f131a;
-      border-bottom: 1px solid #252b38;
+    .tool-btns { display: flex; gap: 6px; }
+    .t-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
       padding: 6px 10px;
-      gap: 6px;
-    }
-    .tab {
-      background: #181d27;
-      color: #94a3b8;
-      border: 1px solid #252b38;
-      padding: 5px 12px;
-      border-radius: 6px;
-      font-size: 0.8rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .tab.active { background: #1e293b; color: #fff; }
-    .tab[data-lang="html"].active { border-color: #f97316; color: #fdba74; }
-    .tab[data-lang="css"].active { border-color: #38bdf8; color: #7dd3fc; }
-    .tab[data-lang="js"].active { border-color: #eab308; color: #fde047; }
-    .tab[data-lang="py"].active { border-color: #a855f7; color: #d8b4fe; }
+    .t-btn.create {
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      border: none;
+      color: #fff;
+    }
+    .t-btn.ai {
+      background: rgba(168,85,247,0.2);
+      border-color: rgba(168,85,247,0.5);
+      color: #e9d5ff;
+    }
+    .tabs {
+      display: flex;
+      background: var(--bg-main);
+      padding: 8px 10px 0;
+      gap: 5px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-bottom: none;
+      padding: 7px 12px;
+      border-radius: 8px 8px 0 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .tab.active {
+      background: var(--bg-panel);
+      color: #fff;
+      border-color: var(--border);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; }
     .workspace { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
     textarea {
       flex: 1;
       width: 100%;
-      background: #0b0e14;
+      background: var(--bg-panel);
       color: #e2e8f0;
       border: none;
-      border-bottom: 1px solid #252b38;
-      padding: 12px;
+      padding: 14px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 14px;
-      line-height: 1.45;
+      font-size: 13.5px;
+      line-height: 1.5;
       resize: none;
       outline: none;
     }
-    .output-box { flex: 1; display: flex; flex-direction: column; background: #080a0f; min-height: 42%; }
-    .output-header {
+    .preview-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #06080c;
+      border-top: 1px solid var(--border);
+      min-height: 44%;
+    }
+    .preview-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 12px;
+      padding: 6px 14px;
+      background: var(--bg-main);
+      border-bottom: 1px solid var(--border);
       font-size: 0.72rem;
-      text-transform: uppercase;
-      color: #8b949e;
-      background: #131720;
-      border-bottom: 1px solid #252b38;
+      font-weight: 600;
+      color: var(--text-muted);
     }
-    iframe { flex: 1; width: 100%; border: none; background: #ffffff; }
+    iframe { flex: 1; width: 100%; border: none; background: #0f172a; }
     #console {
       flex: 1;
-      padding: 12px;
+      padding: 14px;
       margin: 0;
       font-family: ui-monospace, monospace;
       font-size: 13px;
-      color: #a7f3d0;
+      color: #34d399;
       overflow-y: auto;
       white-space: pre-wrap;
       display: none;
     }
-    .modal-bg {
+    .overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(5, 7, 12, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 100;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 100;
     }
     .modal {
-      background: #131720;
-      border: 1px solid #30363d;
-      border-radius: 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
       width: 100%;
-      max-width: 420px;
-      padding: 16px;
+      max-width: 400px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: #d8b4fe; }
-    .close-btn { background: none; border: none; color: #8b949e; font-size: 1.2rem; cursor: pointer; }
-    .ai-chat {
-      background: #0b0e14;
-      border: 1px solid #252b38;
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      min-height: 70px;
-    }
-    .ai-presets { display: flex; flex-direction: column; gap: 6px; }
-    .preset-btn {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      padding: 9px 12px;
-      border-radius: 8px;
+    .preset {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 12px;
       text-align: left;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       cursor: pointer;
     }
-    .preset-btn:hover { border-color: #a855f7; }
-    #custom-browser {
+    #browser {
       display: none;
       position: fixed;
       inset: 0;
-      background: #0b0e14;
+      background: var(--bg-main);
       flex-direction: column;
       z-index: 200;
     }
-    .browser-bar {
+    .b-bar {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 12px;
-      background: #131720;
-      border-bottom: 1px solid #252b38;
+      padding: 10px 12px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
     }
-    .url-box {
+    .url-pill {
       flex: 1;
-      background: #0b0e14;
-      border: 1px solid #30363d;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 6px 14px;
-      font-size: 0.85rem;
+      padding: 7px 14px;
+      font-size: 0.78rem;
       color: #4ade80;
-      font-family: ui-monospace, monospace;
+      font-family: monospace;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    #browser-frame { flex: 1; width: 100%; border: none; background: #fff; }
   </style>
 </head>
 <body>
@@ -219,256 +246,288 @@
     <div class="brand">
       <svg width="30" height="30" viewBox="0 0 40 40" fill="none">
         <defs>
-          <linearGradient id="zibiGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+          <linearGradient id="g" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#a855f7"/>
             <stop offset="100%" stop-color="#38bdf8"/>
           </linearGradient>
         </defs>
-        <rect width="40" height="40" rx="10" fill="url(#zibiGrad)"/>
+        <rect width="40" height="40" rx="10" fill="url(#g)"/>
         <path d="M12 13H28L13 27H28" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
         <circle cx="29" cy="11" r="2.5" fill="#fde047"/>
       </svg>
-      <span class="brand-title">zibi dev панель</span>
+      <span class="brand-title">zibi.dev.panel</span>
     </div>
-    <div class="actions">
-      <button class="btn btn-new" onclick="createNewPanel()">+ New panel</button>
-      <button class="btn btn-ai" onclick="toggleAI(true)">🤖 ИИ-Ассистент</button>
-      <button class="btn btn-site" onclick="exportSite()">🌐 Сайт</button>
-      <button class="btn btn-run" onclick="runCode()">▶ Запуск</button>
-    </div>
+    <button class="run-btn" onclick="run()">▶ Запуск</button>
   </header>
-  <div class="panels-bar" id="panels-bar"></div>
+<!-- ЧАСТЬ 2 -->
+    <div class="toolbar">
+    <div class="panels-scroll" id="pbar"></div>
+    <div class="tool-btns">
+      <button class="t-btn" onclick="newPanel()">+ New panel</button>
+      <button class="t-btn ai" onclick="aiModal(1)">🤖 ИИ</button>
+      <button class="t-btn create" onclick="createSite()">🌐 Создать сайт</button>
+    </div>
+  </div>
 
   <div class="tabs">
-    <button class="tab active" data-lang="html" onclick="switchTab('html')">HTML</button>
-    <button class="tab" data-lang="css" onclick="switchTab('css')">CSS</button>
-    <button class="tab" data-lang="js" onclick="switchTab('js')">JS</button>
-    <button class="tab" data-lang="py" onclick="switchTab('py')">Python</button>
+    <button class="tab active" id="t-zibi" onclick="tab('zibi')"><span class="dot" style="background:#ec4899"></span>ZIBI</button>
+    <button class="tab" id="t-html" onclick="tab('html')"><span class="dot" style="background:#f97316"></span>HTML</button>
+    <button class="tab" id="t-css" onclick="tab('css')"><span class="dot" style="background:#38bdf8"></span>CSS</button>
+    <button class="tab" id="t-js" onclick="tab('js')"><span class="dot" style="background:#eab308"></span>JS</button>
+    <button class="tab" id="t-py" onclick="tab('py')"><span class="dot" style="background:#a855f7"></span>Python</button>
   </div>
 
   <div class="workspace">
-    <textarea id="editor" spellcheck="false" oninput="saveCurrent()"></textarea>
-    <div class="output-box">
-      <div class="output-header">
-        <span id="out-title">Результат (Предпросмотр сайта)</span>
+    <textarea id="ed" spellcheck="false" oninput="save()"></textarea>
+    <div class="preview-wrap">
+      <div class="preview-bar">
+        <span id="otitle">ZIBI ENGINE PREVIEW</span>
+        <span style="color:#4ade80">● ONLINE</span>
       </div>
-      <iframe id="preview"></iframe>
+      <iframe id="prev"></iframe>
       <pre id="console"></pre>
     </div>
   </div>
 
-  <div class="modal-bg" id="ai-modal">
+  <div class="overlay" id="aim">
     <div class="modal">
-      <div class="modal-head">
-        <span>🤖 zibi.dev.panel.ai — Ассистент</span>
-        <button class="close-btn" onclick="toggleAI(false)">✕</button>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-weight:700;color:#d8b4fe">🤖 zibi.dev.panel.ai</span>
+        <span onclick="aiModal(0)" style="cursor:pointer;color:#8b949e;font-size:1.2rem">✕</span>
       </div>
-      <div class="ai-chat" id="ai-msg">Привет! Выбери, какой проект сгенерировать — я сразу вставлю готовый код в твою текущую панель:</div>
-      <div class="ai-presets">
-        <button class="preset-btn" onclick="applyPreset('tapper')">🍪 Сгенерировать игру «Тапалка-печенька»</button>
-        <button class="preset-btn" onclick="applyPreset('card')">🌌 Сгенерировать неоновую визитку разработчика</button>
-        <button class="preset-btn" onclick="applyPreset('pets')">🐱 Сгенерировать симулятор котиков и собачек</button>
-        <button class="preset-btn" onclick="applyPreset('pycalc')">🐍 Сгенерировать умный скрипт на Python</button>
-      </div>
+      <div style="font-size:0.82rem;color:#94a3b8">Выбери готовый скрипт на языке Zibi или веб-шаблон:</div>
+      <button class="preset" onclick="preset('zibi_reg')">🟣 Zibi: Регистрация и ИИ-чат</button>
+      <button class="preset" onclick="preset('zibi_pets')">🐈 Zibi: Комната с котиками и собачками</button>
+      <button class="preset" onclick="preset('tap')">🍪 Web: Тапалка-печенька (HTML/JS)</button>
+      <button class="preset" onclick="preset('py')">🐍 Python: Генератор идей</button>
     </div>
   </div>
 
-  <div id="custom-browser">
-    <div class="browser-bar">
-      <button class="btn btn-new" onclick="closeBrowser()">← Назад</button>
-      <div class="url-box" id="custom-url-display">🔒 https://my-site.zibi</div>
-      <button class="btn btn-ai" onclick="copyShareLink()">🔗 Ссылка</button>
+  <div id="browser">
+    <div class="b-bar">
+      <button class="t-btn" onclick="document.getElementById('browser').style.display='none'">← Редактор</button>
+      <div class="url-pill" id="udisp">🔒 https://site.zibi</div>
+      <button class="t-btn create" onclick="share()">🔗 Копировать ссылку</button>
     </div>
-    <iframe id="browser-frame"></iframe>
+    <iframe id="bframe" style="flex:1;width:100%;border:none;background:#0f172a"></iframe>
   </div>
 
   <script>
-    let currentTab = 'html';
-    let pyodideReady = null;
-    let currentDomain = 'project.zibi';
+    let cur = 'zibi', py = null;
+    const pyUrl = 'https://jsdelivr.net' + '/pyodide/v0.25.0/full/pyodide.js';
 
-    const defaultTemplate = () => ({
-      html: `<div class="box">\n  <h2>Мой сайт на zibi dev</h2>\n  <p>Этот сайт работает на моём кастомном домене!</p>\n</div>`,
-      css: `body { background: #0f172a; color: #f8fafc; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }\n.box { text-align: center; padding: 24px; border: 1px solid #a855f7; border-radius: 14px; background: #1e293b; }`,
-      js: `console.log("Сайт загружен!");`,
-      py: `print("Привет из Python в zibi dev панель!")`
+    const def = () => ({
+      zibi: `# Подключение zibi.dev.panel\nai.url.search = url."zibi.dev.panel.ai"\nURL.panel = zibi.panel.org\n\n<script>\n<script.zibi>\n<script.site.pages>\n\nprint."Добро пожаловать в zibi.dev.panel!"\nввод.текста.здесь + print."Введите ваше имя"\nadd.green.button."Войти в систему"\nuser.click.button."Войти в систему" = print."Привет! Аккаунт успешно подключён 🚀"`,
+      html: `<div class="hero">\n  <h1>zibi.dev.panel</h1>\n  <p>Режим классической веб-разработки</p>\n</div>`,
+      css: `body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#090b10;color:#f8fafc;font-family:system-ui,sans-serif}.hero{text-align:center;padding:28px;border-radius:18px;background:#11151f;border:1px solid #a855f7}`,
+      js: ``,
+      py: `print("Python в zibi.dev.panel готов к работе!")`
     });
 
-    let panels = JSON.parse(localStorage.getItem('zibi_panels')) || [
-      { id: 1, name: 'Панель #1', domain: 'my-site.zibi', code: defaultTemplate() }
-    ];
-    let activePanelId = panels[0].id;
-    const editor = document.getElementById('editor');
-    const preview = document.getElementById('preview');
-    const consoleEl = document.getElementById('console');
-    const outTitle = document.getElementById('out-title');
+    function compileZibi(zibiCode) {
+      const lines = zibiCode.split('\n');
+      let bodyHtml = '';
+      let bgStyle = 'background: linear-gradient(135deg, #090b10, #131826);';
+      const clickActions = {};
 
-    function getActivePanel() {
-      return panels.find(p => p.id === activePanelId) || panels[0];
-    }
+      lines.forEach(raw => {
+        const line = raw.trim();
+        if (!line || line.startsWith('#') || line.startsWith('<script') || line.startsWith('ai.url') || line.startsWith('URL.') || line.startsWith('info.ai') || line.startsWith('add.info')) return;
 
-    function renderPanelsBar() {
-      const bar = document.getElementById('panels-bar');
-      bar.innerHTML = '';
-      panels.forEach(p => {
-        const chip = document.createElement('div');
-        chip.className = 'panel-chip' + (p.id === activePanelId ? ' active' : '');
-        chip.textContent = `${p.name} (${p.domain || 'site.zibi'})`;
-        chip.onclick = () => selectPanel(p.id);
-        bar.appendChild(chip);
-      });
-    }
-
-    function createNewPanel() {
-      saveCurrent();
-      const domainInput = prompt('Введи любой домен для нового сайта (например: game.zibi или cool.ru):', `site${panels.length + 1}.zibi`);
-      const cleanDomain = (domainInput && domainInput.trim()) ? domainInput.trim() : `site${panels.length + 1}.zibi`;
-      const newId = Date.now();
-      panels.push({ id: newId, name: `Панель #${panels.length + 1}`, domain: cleanDomain, code: defaultTemplate() });
-      activePanelId = newId;
-      saveToStorage();
-      renderPanelsBar();
-      loadActiveEditor();
-      runCode();
-    }
-
-    function selectPanel(id) {
-      saveCurrent();
-      activePanelId = id;
-      renderPanelsBar();
-      loadActiveEditor();
-      runCode();
-    }
-
-    function saveCurrent() {
-      const panel = getActivePanel();
-      panel.code[currentTab] = editor.value;
-      saveToStorage();
-    }
-
-    function saveToStorage() {
-      localStorage.setItem('zibi_panels', JSON.stringify(panels));
-    }
-
-    function loadActiveEditor() {
-      editor.value = getActivePanel().code[currentTab];
-    }
-
-    function switchTab(lang) {
-      saveCurrent();
-      currentTab = lang;
-      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
-      loadActiveEditor();
-
-      if (lang === 'py') {
-        preview.style.display = 'none';
-        consoleEl.style.display = 'block';
-        outTitle.textContent = 'Консоль Python';
-        consoleEl.textContent = 'Нажми "▶ Запуск", чтобы выполнить Python...';
-      } else {
-        preview.style.display = 'block';
-        consoleEl.style.display = 'none';
-        outTitle.textContent = 'Результат (Предпросмотр сайта)';
-        runCode();
-      }
-    }
-
-    function buildFullHTML(codeObj = getActivePanel().code) {
-      return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>${codeObj.css}</style></head><body>${codeObj.html}<script>${codeObj.js}<\/script></body></html>`;
-    }
-
-    async function runCode() {
-      saveCurrent();
-      if (currentTab !== 'py') {
-        preview.srcdoc = buildFullHTML();
-      } else {
-        consoleEl.textContent = 'Загрузка Python...';
-        try {
-          if (!pyodideReady) pyodideReady = await loadPyodide();
-          let out = '';
-          pyodideReady.setStdout({ batched: m => out += m + '\n' });
-          await pyodideReady.runPythonAsync(getActivePanel().code.py);
-          consoleEl.textContent = out || 'Выполнено (вывода нет).';
-        } catch (e) {
-          consoleEl.textContent = 'Ошибка:\n' + e;
+        if (line.startsWith('<page.house>')) {
+          bgStyle = 'background: linear-gradient(135deg, #3b2f2f, #1e3a2f, #1e293b, #3f1d2e, #2e1065);';
         }
-      }
-    }
+        if (line.includes('Cat =')) {
+          bodyHtml += `<div class="pet">🐈 <span>Котик гуляет (5 м/ч)</span></div>`;
+        }
+        if (line.includes('Mini cat =')) {
+          bodyHtml += `<div class="pet">😺 <span>Котёнок бегает (7 м/ч)</span></div>`;
+        }
+        if (line.includes('Dog =')) {
+          bodyHtml += `<div class="pet">🐕 <span>Собачка гуляет (10 м/ч)</span></div>`;
+        }
+        if (line.includes('Mini dog =')) {
+          bodyHtml += `<div class="pet">🐶 <span>Щенок носится (15 м/ч)</span></div>`;
+        }
+        if (line.startsWith('ввод.текста.здесь')) {
+          const m = line.match(/print\."([^"]+)"/);
+          const ph = m ? m[1] : 'Введите текст...';
+          bodyHtml += `<input class="z-input" placeholder="${ph}" />`;
+        } else if (line.startsWith('user.click.button.')) {
+          const m = line.match(/user\.click\.button\."([^"]+)"\s*=\s*print\."([^"]+)"/);
+          if (m) clickActions[m[1]] = m[2];
+        } else if (line.match(/^add\.(green|blue|red|yellow)\.button\."([^"]+)"/)) {
+          const m = line.match(/^add\.(green|blue|red|yellow)\.button\."([^"]+)"/);
+          const colors = { green: '#16a34a', blue: '#2563eb', red: '#dc2626', yellow: '#ca8a04' };
+          bodyHtml += `<button class="z-btn" style="background:${colors[m[1]]}" onclick="zClick('${m[2].replace(/'/g, "\\'")}')">${m[2]}</button>`;
+        } else if (line.includes('print."') && !line.includes('not.a.print')) {
+          const m = line.match(/print\."([^"]+)"/);
+          if (m) bodyHtml += `<div class="z-card">${m[1]}</div>`;
+        }
+      });
 
-    function exportSite() {
-      saveCurrent();
-      const panel = getActivePanel();
-      const newDom = prompt('Укажи любой домен для запуска сайта:', panel.domain || 'my-site.zibi');
-      if (!newDom) return;
-      panel.domain = newDom.trim();
-      currentDomain = panel.domain;
-      saveToStorage();
-      renderPanelsBar();
-      openCustomBrowser(currentDomain, buildFullHTML(panel.code));
+      return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+      <style>
+        body{margin:0;min-height:100vh;${bgStyle}color:#f8fafc;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px}
+        .z-card{background:rgba(30,41,59,0.85);border:1px solid #334155;padding:14px 20px;border-radius:12px;max-width:360px;width:100%;text-align:center;font-size:0.95rem;box-shadow:0 8px 20px rgba(0,0,0,0.3)}
+        .z-input{background:#0f172a;border:1px solid #475569;color:#fff;padding:12px 16px;border-radius:10px;max-width:360px;width:100%;font-size:0.9rem;outline:none}
+        .z-input:focus{border-color:#a855f7}
+        .z-btn{color:#fff;border:none;padding:12px 22px;border-radius:10px;font-weight:700;font-size:0.9rem;cursor:pointer;max-width:360px;width:100%;transition:transform 0.1s}
+        .z-btn:active{transform:scale(0.96)}
+        .pet{background:rgba(255,255,255,0.08);padding:10px 16px;border-radius:12px;font-size:1.3rem;display:flex;align-items:center;gap:10px;width:100%;max-width:360px}
+        .pet span{font-size:0.85rem;color:#e2e8f0}
+        #z-out{color:#4ade80;font-weight:600;text-align:center;min-height:24px}
+      </style></head><body>
+      ${bodyHtml || '<div class="z-card">Напиши код на языке <b>zibi</b> (например: <code>print."Привет!"</code>) и нажми Запуск</div>'}
+      <div id="z-out"></div>
+      <scr` + `ipt>
+        const actions = ${JSON.stringify(clickActions)};
+        function zClick(name) {
+          const inp = document.querySelector('.z-input');
+          const val = inp && inp.value ? inp.value : 'Гость';
+          const out = document.getElementById('z-out');
+          if (actions[name]) {
+            out.textContent = actions[name].replace('@username', val);
+          } else {
+            out.textContent = 'Нажата кнопка: ' + name;
+          }
+        }
+      </scr` + `ipt></body></html>`;
     }
+<!-- ЧАСТЬ 3 -->
+        let panels = JSON.parse(localStorage.getItem('zp_v4')) || [{ id: 1, name: 'Панель #1', dom: 'my-app.zibi', mode: 'zibi', c: def() }];
+    let aid = panels[0].id;
+    const ed = document.getElementById('ed'), prev = document.getElementById('prev'), con = document.getElementById('console');
 
-    function openCustomBrowser(domain, htmlContent) {
-      document.getElementById('custom-url-display').textContent = '🔒 https://' + domain;
-      document.getElementById('browser-frame').srcdoc = htmlContent;
-      document.getElementById('custom-browser').style.display = 'flex';
-    }
+    const getP = () => panels.find(p => p.id === aid) || panels[0];
 
-    function closeBrowser() {
-      document.getElementById('custom-browser').style.display = 'none';
-    }
-
-    function copyShareLink() {
-      const panel = getActivePanel();
-      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ d: panel.domain, c: panel.code }))));
-      const shareUrl = `${location.origin}${location.pathname}#site=${payload}`;
-      navigator.clipboard.writeText(shareUrl).then(() => {
-        alert(`Ссылка для домена ${panel.domain} скопирована! Отправь её другу — у него сразу откроется твой сайт.`);
-      }).catch(() => {
-        prompt('Скопируй ссылку вручную:', shareUrl);
+    function renderBar() {
+      const b = document.getElementById('pbar'); b.innerHTML = '';
+      panels.forEach(p => {
+        const d = document.createElement('div');
+        d.className = 'chip' + (p.id === aid ? ' active' : '');
+        d.textContent = p.name + ' • ' + p.dom;
+        d.onclick = () => { save(); aid = p.id; renderBar(); tab(getP().mode || 'zibi'); };
+        b.appendChild(d);
       });
     }
 
-    function toggleAI(show) {
-      document.getElementById('ai-modal').style.display = show ? 'flex' : 'none';
+    function newPanel() {
+      save();
+      const dom = prompt('Придумай адрес сайта (например: cat-game.zibi):', 'site' + (panels.length + 1) + '.zibi');
+      if (!dom) return;
+      const id = Date.now();
+      panels.push({ id, name: 'Панель #' + (panels.length + 1), dom: dom.trim(), mode: 'zibi', c: def() });
+      aid = id; saveStore(); renderBar(); tab('zibi');
     }
 
-    function applyPreset(type) {
-      const panel = getActivePanel();
-      if (type === 'tapper') {
-        panel.code.html = `<h1 id="s">0 🍪</h1>\n<div id="c" style="font-size:90px;cursor:pointer">🍪</div>`;
-        panel.code.css = `body{background:#0f172a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;font-family:sans-serif;user-select:none}`;
-        panel.code.js = `let s=0;document.getElementById('c').onclick=()=>{s++;document.getElementById('s').textContent=s+' 🍪'}`;
-        switchTab('html');
-      } else if (type === 'card') {
-        panel.code.html = `<div class="card"><h1>@zibi_dev</h1><p>Создаю сайты и ботов без границ</p><button onclick="alert('Подписка оформлена!')">Связаться</button></div>`;
-        panel.code.css = `body{background:#090d16;color:#fff;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;font-family:sans-serif}.card{padding:28px;border-radius:16px;background:#131a2a;border:1px solid #a855f7;text-align:center;box-shadow:0 0 25px rgba(168,85,247,0.3)}button{background:#a855f7;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-weight:bold;margin-top:10px}`;
-        panel.code.js = ``;
-        switchTab('html');
-      } else if (type === 'pets') {
-        panel.code.html = `<div class="room"><div id="pet" style="font-size:70px">🐈</div><p id="status">Котик гуляет по комнате...</p><button onclick="feed()">Покормить 🐟</button></div>`;
-        panel.code.css = `body{background:#1e1b4b;color:#fff;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;font-family:sans-serif;text-align:center}button{background:#22c55e;border:none;padding:10px 18px;border-radius:8px;color:#fff;font-weight:bold;margin-top:12px}`;
-        panel.code.js = `function feed(){document.getElementById('pet').textContent='😺';document.getElementById('status').textContent='Мур! Котик сыт и счастлив!'}`;
-        switchTab('html');
-      } else if (type === 'pycalc') {
-        panel.code.py = `import random\n\nideas = ["ИИ-бот в Telegram", "Кликер-игра", "Свой язык программирования", "Сайт на Cloudflare"]\nprint("ИИ выбрал для тебя проект:", random.choice(ideas))`;
-        switchTab('py');
+    function save() {
+      const p = getP();
+      p.c[cur] = ed.value;
+      if (cur !== 'py') p.mode = cur;
+      saveStore();
+    }
+    function saveStore() { localStorage.setItem('zp_v4', JSON.stringify(panels)); }
+
+    function tab(t) {
+      save(); cur = t;
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      document.getElementById('t-' + t).classList.add('active');
+      ed.value = getP().c[t];
+      prev.style.display = t === 'py' ? 'none' : 'block';
+      con.style.display = t === 'py' ? 'block' : 'none';
+      document.getElementById('otitle').textContent = t === 'py' ? 'PYTHON CONSOLE' : (t === 'zibi' ? 'ZIBI ENGINE PREVIEW' : 'WEB PREVIEW');
+      if (t !== 'py') run();
+    }
+
+    function buildSiteHTML(p = getP()) {
+      if ((p.mode || cur) === 'zibi') return compileZibi(p.c.zibi);
+      return '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + p.c.css + '</style></head><body>' + p.c.html + '<scr' + 'ipt>' + p.c.js + '</scr' + 'ipt></body></html>';
+    }
+
+    async function run() {
+      save();
+      if (cur !== 'py') { prev.srcdoc = buildSiteHTML(); return; }
+      con.textContent = '⏳ Загрузка Python (~3 сек)...';
+      try {
+        if (!py) {
+          await new Promise((res, rej) => {
+            const s = document.createElement('script');
+            s.src = pyUrl;
+            s.onload = res; s.onerror = rej;
+            document.head.appendChild(s);
+          });
+          py = await loadPyodide();
+        }
+        let o = '';
+        py.setStdout({ batched: m => o += m + '\n' });
+        await py.runPythonAsync(getP().c.py);
+        con.textContent = o || '✓ Код выполнен.';
+      } catch (e) {
+        con.textContent = 'Ошибка Python:\n' + e;
       }
-      saveToStorage();
-      toggleAI(false);
-      runCode();
+    }
+
+    function createSite() {
+      save();
+      const p = getP();
+      const d = prompt('Введи домен для создания сайта:', p.dom);
+      if (!d) return;
+      p.dom = d.trim();
+      saveStore();
+      renderBar();
+
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ d: p.dom, m: p.mode || 'zibi', c: p.c }))));
+      const shareUrl = location.origin + location.pathname + '#site=' + payload;
+      history.replaceState(null, '', '#site=' + payload);
+
+      document.getElementById('udisp').textContent = '🔒 https://' + p.dom;
+      document.getElementById('bframe').srcdoc = buildSiteHTML(p);
+      document.getElementById('browser').style.display = 'flex';
+    }
+
+    function share() {
+      const url = location.href;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => alert('Готово! Ссылка на твой сайт скопирована — отправь её другу!'));
+      } else {
+        prompt('Скопируй ссылку на твой сайт:', url);
+      }
+    }
+
+    const aiModal = s => document.getElementById('aim').style.display = s ? 'flex' : 'none';
+
+    function preset(k) {
+      const p = getP();
+      if (k === 'zibi_reg') {
+        p.c.zibi = `# Регистрация через ИИ\nai.url.search = url."zibi.dev.panel.ai"\nURL.panel = zibi.panel.org\n\n<script>\n<script.zibi>\n<script.site.pages>\n\nprint."У вас нет подключённых аккаунтов. Зарегистрируйтесь по кнопке"\nввод.текста.здесь + print."Введите имя пользователя"\nadd.green.button."Зарегистрироваться"\nuser.click.button."Зарегистрироваться" = print."Привет, @username! О чём поговорим сегодня?"`;
+        p.mode = 'zibi'; tab('zibi');
+      } else if (k === 'zibi_pets') {
+        p.c.zibi = `# Комната с питомцами\n<page.house> 🟤 + 🟢 + 🔵 + 🔴 + 🟣\nCat = 🐈 <script.cat.walk.5.m.h>\nMini cat = 😺 <script.mini.cat.walk.7.m.h>\nDog = 🐕 <script.dog.walk.10.m.h>\nMini dog = 🐶 <script.mini.dog.walk.15.m.h>\n\nadd.green.button."Покормить питомцев"\nuser.click.button."Покормить питомцев" = print."Мур-гав! Все питомцы сыты и довольны!"`;
+        p.mode = 'zibi'; tab('zibi');
+      } else if (k === 'tap') {
+        p.c.html = '<h1 id="s">0 🍪</h1><div id="c" style="font-size:100px;cursor:pointer">🍪</div>';
+        p.c.css = 'body{background:#090b10;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;font-family:sans-serif;user-select:none}';
+        p.c.js = 'let s=0;document.getElementById("c").onclick=()=>{s++;document.getElementById("s").textContent=s+" 🍪"}';
+        p.mode = 'html'; tab('html');
+      } else if (k === 'py') {
+        p.c.py = 'import random\nideas = ["ИИ-бот на Zibi", "Кликер-игра", "Сайт на Cloudflare"]\nprint("ИИ рекомендует:", random.choice(ideas))';
+        tab('py');
+      }
+      saveStore(); aiModal(0); run();
     }
 
     if (location.hash.startsWith('#site=')) {
       try {
-        const raw = decodeURIComponent(escape(atob(location.hash.slice(6))));
-        const parsed = JSON.parse(raw);
-        openCustomBrowser(parsed.d || 'custom.zibi', buildFullHTML(parsed.c));
-      } catch (e) { console.error(e); }
+        const d = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));
+        document.getElementById('udisp').textContent = '🔒 https://' + d.d;
+        document.getElementById('bframe').srcdoc = buildSiteHTML({ mode: d.m, c: d.c });
+        document.getElementById('browser').style.display = 'flex';
+      } catch (e) {}
     }
 
-    renderPanelsBar();
-    loadActiveEditor();
-    runCode();
+    renderBar();
+    tab(getP().mode || 'zibi');
   </script>
 </body>
 </html>
