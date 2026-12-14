@@ -8,6 +8,7 @@
         :root {
             --bg: #0f172a;
             --card-bg: #1e293b;
+            --input-bg: #0b1120;
             --text: #f8fafc;
             --text-muted: #94a3b8;
             --primary: #3b82f6;
@@ -17,26 +18,13 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: var(--bg); color: var(--text); padding: 2rem; }
-        .container { max-width: 1100px; margin: 0 auto; }
-
-        /* Шапка */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 1.5rem;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 2rem;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-        h1 { font-size: 1.5rem; font-weight: 600; }
+        body { background-color: var(--bg); color: var(--text); min-height: 100vh; }
 
         /* Кнопки */
         .btn {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 0.5rem;
             padding: 0.65rem 1.25rem;
             border-radius: 8px;
@@ -53,8 +41,76 @@
         .btn-outline:hover { background: var(--border); }
         .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); padding: 0.5rem 0.75rem; }
         .btn-danger:hover { background: var(--danger); color: white; }
+        .btn-full { width: 100%; }
 
-        /* Сетка проектов */
+        /* Экран авторизации */
+        .auth-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .auth-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 400px;
+        }
+        .auth-box h2 { margin-bottom: 0.5rem; font-size: 1.4rem; }
+        .auth-box p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem; }
+        .form-group input {
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--input-bg);
+            color: var(--text);
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .form-group input:focus { border-color: var(--primary); }
+
+        .auth-switch {
+            margin-top: 1.25rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .auth-switch a { color: var(--primary); text-decoration: none; cursor: pointer; }
+        .auth-switch a:hover { text-decoration: underline; }
+        .error-msg { color: var(--danger); font-size: 0.85rem; margin-bottom: 1rem; display: none; }
+
+        /* Основной кабинет */
+        .dashboard-wrapper { padding: 2rem; display: none; }
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        h1 { font-size: 1.5rem; font-weight: 600; }
+        .header-controls { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+        .user-badge {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: var(--card-bg);
+            padding: 0.5rem 0.85rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
         .grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -88,11 +144,9 @@
 
         .card-title { font-size: 1.15rem; font-weight: 600; margin-bottom: 0.35rem; }
         .card-date { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.25rem; }
-
         .card-actions { display: flex; gap: 0.5rem; justify-content: space-between; }
-        .card-actions .btn-outline { flex: 1; justify-content: center; }
+        .card-actions .btn-outline { flex: 1; }
 
-        /* Пустое состояние */
         .empty-state {
             text-align: center;
             padding: 4rem 1rem;
@@ -106,42 +160,166 @@
 </head>
 <body>
 
-<div class="container">
-    <header>
-        <div>
-            <h1>Мои проекты</h1>
-            <span style="color: var(--text-muted); font-size: 0.85rem;">Личный кабинет конструктора</span>
-        </div>
-        <!-- Кнопка перехода в студию -->
-        <button class="btn btn-primary" onclick="createNewSite()">
-            + Новый сайт
-        </button>
-    </header>
+<!-- ЭКРАН ВХОДА / РЕГИСТРАЦИИ -->
+<div id="authScreen" class="auth-wrapper">
+    <div class="auth-box">
+        <h2 id="authTitle">Вход в кабинет</h2>
+        <p id="authSubtitle">Введите ваш Email, чтобы управлять сайтами</p>
 
-    <main id="sitesGrid" class="grid">
-        <!-- Карточки рендерятся через JS -->
-    </main>
+        <div id="authError" class="error-msg"></div>
+
+        <form id="authForm" onsubmit="handleAuth(event)">
+            <div class="form-group">
+                <label for="emailInput">Email</label>
+                <input type="email" id="emailInput" placeholder="name@example.com" required>
+            </div>
+            <div class="form-group">
+                <label for="passwordInput">Пароль</label>
+                <input type="password" id="passwordInput" placeholder="Минимум 4 символа" minlength="4" required>
+            </div>
+            <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-full">Войти</button>
+        </form>
+
+        <div class="auth-switch">
+            <span id="authSwitchText">Нет аккаунта?</span>
+            <a onclick="toggleAuthMode()" id="authSwitchLink">Зарегистрироваться</a>
+        </div>
+    </div>
+</div>
+
+<!-- ЭКРАН ЛИЧНОГО КАБИНЕТА -->
+<div id="dashboardScreen" class="dashboard-wrapper">
+    <div class="container">
+        <header>
+            <div>
+                <h1>Мои проекты</h1>
+                <span style="color: var(--text-muted); font-size: 0.85rem;">Личный кабинет конструктора</span>
+            </div>
+            <div class="header-controls">
+                <span id="currentUserEmail" class="user-badge"></span>
+                <button class="btn btn-primary" onclick="createNewSite()">+ Новый сайт</button>
+                <button class="btn btn-outline" onclick="logout()">Выйти</button>
+            </div>
+        </header>
+
+        <main id="sitesGrid" class="grid"></main>
+    </div>
 </div>
 
 <script>
-    const STUDIO_URL = "https://zibi-dev-panel-pro-daniil-i-duryagin.workers.dev";
-    const STORAGE_KEY = "zibi_user_sites";
+    // Если студия лежит рядом на GitHub Pages, можно поменять на "studio.html"
+    const STUDIO_URL = "https://workers.dev";
+    const USERS_KEY = "zibi_users_db";
+    const SESSION_KEY = "zibi_active_user";
 
-    // Загрузка сайтов при открытии страницы
-    function loadSites() {
-        const grid = document.getElementById("sitesGrid");
-        let sites = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let isRegisterMode = false;
 
-        // Если это первый вход, добавим демо-сайт для наглядности
-        if (!localStorage.getItem("zibi_initialized")) {
-            sites = [{
-                id: "demo-" + Date.now(),
-                name: "Мой первый лендинг",
-                updatedAt: new Date().toLocaleDateString("ru-RU")
-            }];
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(sites));
-            localStorage.setItem("zibi_initialized", "true");
+    // Проверка при загрузке страницы: авторизован ли пользователь
+    function init() {
+        const activeEmail = localStorage.getItem(SESSION_KEY);
+        if (activeEmail) {
+            showDashboard(activeEmail);
+        } else {
+            showAuth();
         }
+    }
+
+    // Переключение между Входом и Регистрацией
+    function toggleAuthMode() {
+        isRegisterMode = !isRegisterMode;
+        document.getElementById("authError").style.display = "none";
+
+        if (isRegisterMode) {
+            document.getElementById("authTitle").textContent = "Регистрация";
+            document.getElementById("authSubtitle").textContent = "Создайте аккаунт для сохранения проектов";
+            document.getElementById("authSubmitBtn").textContent = "Создать аккаунт";
+            document.getElementById("authSwitchText").textContent = "Уже есть аккаунт?";
+            document.getElementById("authSwitchLink").textContent = "Войти";
+        } else {
+            document.getElementById("authTitle").textContent = "Вход в кабинет";
+            document.getElementById("authSubtitle").textContent = "Введите ваш Email, чтобы управлять сайтами";
+            document.getElementById("authSubmitBtn").textContent = "Войти";
+            document.getElementById("authSwitchText").textContent = "Нет аккаунта?";
+            document.getElementById("authSwitchLink").textContent = "Зарегистрироваться";
+        }
+    }
+
+    // Обработка формы входа / регистрации
+    function handleAuth(event) {
+        event.preventDefault();
+        const email = document.getElementById("emailInput").value.trim().toLowerCase();
+        const password = document.getElementById("passwordInput").value;
+        const users = JSON.parse(localStorage.getItem(USERS_KEY)) || {};
+
+        if (isRegisterMode) {
+            if (users[email]) {
+                showError("Пользователь с таким Email уже зарегистрирован.");
+                return;
+            }
+            users[email] = { password: password };
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+            localStorage.setItem(SESSION_KEY, email);
+            showDashboard(email);
+        } else {
+    // Обработка формы входа / регистрации
+    function handleAuth(event) {
+        event.preventDefault();
+        const email = document.getElementById("emailInput").value.trim().toLowerCase();
+        const password = document.getElementById("passwordInput").value;
+        const users = JSON.parse(localStorage.getItem(USERS_KEY)) || {};
+
+        if (isRegisterMode) {
+            if (users[email]) {
+                showError("Пользователь с таким Email уже зарегистрирован.");
+                return;
+            }
+            users[email] = { password: password };
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+            localStorage.setItem(SESSION_KEY, email);
+            showDashboard(email);
+        } else {
+            if (!users[email] || users[email].password !== password) {
+                showError("Неверный Email или пароль. Если вы здесь впервые — зарегистрируйтесь.");
+                return;
+            }
+            localStorage.setItem(SESSION_KEY, email);
+            showDashboard(email);
+        }
+    }
+
+    function showError(msg) {
+        const errEl = document.getElementById("authError");
+        errEl.textContent = msg;
+        errEl.style.display = "block";
+    }
+
+    function showAuth() {
+        document.getElementById("authScreen").style.display = "flex";
+        document.getElementById("dashboardScreen").style.display = "none";
+        document.getElementById("authForm").reset();
+    }
+
+    function showDashboard(email) {
+        document.getElementById("authScreen").style.display = "none";
+        document.getElementById("dashboardScreen").style.display = "block";
+        document.getElementById("currentUserEmail").textContent = email;
+        loadSites(email);
+    }
+
+    function logout() {
+        localStorage.removeItem(SESSION_KEY);
+        showAuth();
+    }
+
+    // Ключ хранения сайтов персонально для каждого Email
+    function getUserSitesKey(email) {
+        return `zibi_sites_${email}`;
+    }
+
+    function loadSites(email) {
+        const grid = document.getElementById("sitesGrid");
+        const storageKey = getUserSitesKey(email);
+        let sites = JSON.parse(localStorage.getItem(storageKey)) || [];
 
         if (sites.length === 0) {
             grid.innerHTML = `
@@ -162,17 +340,19 @@
                     <div class="card-date">Изменён: ${site.updatedAt}</div>
                 </div>
                 <div class="card-actions">
-                    <a href="${STUDIO_URL}?projectId=${site.id}" class="btn btn-outline">Открыть в студии</a>
+                    <a href="${STUDIO_URL}?projectId=${site.id}&user=${encodeURIComponent(email)}" class="btn btn-outline">Открыть в студии</a>
                     <button class="btn btn-danger" onclick="deleteSite('${site.id}')" title="Удалить">✕</button>
                 </div>
             </div>
         `).join("");
     }
 
-    // Создание нового сайта и переход в студию
     function createNewSite() {
+        const email = localStorage.getItem(SESSION_KEY);
+        if (!email) return;
+
         const name = prompt("Введите название нового сайта:", "Новый проект");
-        if (!name) return; // Если нажали Отмена
+        if (!name) return;
 
         const newSite = {
             id: "site-" + Date.now(),
@@ -180,32 +360,33 @@
             updatedAt: new Date().toLocaleDateString("ru-RU")
         };
 
-        const sites = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        const storageKey = getUserSitesKey(email);
+        const sites = JSON.parse(localStorage.getItem(storageKey)) || [];
         sites.unshift(newSite);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(sites));
+        localStorage.setItem(storageKey, JSON.stringify(sites));
 
-        // Перенаправляем в студию с передачей ID проекта в URL
-        window.location.href = `${STUDIO_URL}?projectId=${newSite.id}&name=${encodeURIComponent(newSite.name)}`;
+        window.location.href = `${STUDIO_URL}?projectId=${newSite.id}&name=${encodeURIComponent(newSite.name)}&user=${encodeURIComponent(email)}`;
     }
 
-    // Удаление сайта
     function deleteSite(id) {
-        if (!confirm("Точно удалить этот проект из списка?")) return;
-        let sites = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        const email = localStorage.getItem(SESSION_KEY);
+        if (!email || !confirm("Точно удалить этот проект из списка?")) return;
+
+        const storageKey = getUserSitesKey(email);
+        let sites = JSON.parse(localStorage.getItem(storageKey)) || [];
         sites = sites.filter(site => site.id !== id);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(sites));
-        loadSites();
+        localStorage.setItem(storageKey, JSON.stringify(sites));
+        loadSites(email);
     }
 
-    // Защита от XSS в названиях
     function escapeHtml(text) {
         const div = document.createElement("div");
         div.textContent = text;
         return div.innerHTML;
     }
 
-    // Запуск
-    loadSites();
+    init();
 </script>
+
 </body>
 </html>
