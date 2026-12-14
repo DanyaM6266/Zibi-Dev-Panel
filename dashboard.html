@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет — Мои сайты</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --danger: #ef4444;
+            --border: #334155;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding: 2rem; }
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        /* Шапка */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        h1 { font-size: 1.5rem; font-weight: 600; }
+
+        /* Кнопки */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn-outline:hover { background: var(--border); }
+        .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); padding: 0.5rem 0.75rem; }
+        .btn-danger:hover { background: var(--danger); color: white; }
+
+        /* Сетка проектов */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .card:hover { transform: translateY(-3px); border-color: var(--primary); }
+
+        .card-preview {
+            height: 140px;
+            background: #0b1120;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border: 1px dashed var(--border);
+        }
+
+        .card-title { font-size: 1.15rem; font-weight: 600; margin-bottom: 0.35rem; }
+        .card-date { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.25rem; }
+
+        .card-actions { display: flex; gap: 0.5rem; justify-content: space-between; }
+        .card-actions .btn-outline { flex: 1; justify-content: center; }
+
+        /* Пустое состояние */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 1rem;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px dashed var(--border);
+            grid-column: 1 / -1;
+        }
+        .empty-state p { color: var(--text-muted); margin: 0.5rem 0 1.5rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>Мои проекты</h1>
+            <span style="color: var(--text-muted); font-size: 0.85rem;">Личный кабинет конструктора</span>
+        </div>
+        <!-- Кнопка перехода в студию -->
+        <button class="btn btn-primary" onclick="createNewSite()">
+            + Новый сайт
+        </button>
+    </header>
+
+    <main id="sitesGrid" class="grid">
+        <!-- Карточки рендерятся через JS -->
+    </main>
+</div>
+
+<script>
+    const STUDIO_URL = "https://zibi-dev-panel-pro-daniil-i-duryagin.workers.dev";
+    const STORAGE_KEY = "zibi_user_sites";
+
+    // Загрузка сайтов при открытии страницы
+    function loadSites() {
+        const grid = document.getElementById("sitesGrid");
+        let sites = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+        // Если это первый вход, добавим демо-сайт для наглядности
+        if (!localStorage.getItem("zibi_initialized")) {
+            sites = [{
+                id: "demo-" + Date.now(),
+                name: "Мой первый лендинг",
+                updatedAt: new Date().toLocaleDateString("ru-RU")
+            }];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(sites));
+            localStorage.setItem("zibi_initialized", "true");
+        }
+
+        if (sites.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <h2>У вас пока нет сайтов</h2>
+                    <p>Нажмите кнопку ниже, чтобы открыть студию и собрать первый проект.</p>
+                    <button class="btn btn-primary" onclick="createNewSite()">+ Создать первый сайт</button>
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = sites.map(site => `
+            <div class="card">
+                <div>
+                    <div class="card-preview">Превью проекта</div>
+                    <div class="card-title">${escapeHtml(site.name)}</div>
+                    <div class="card-date">Изменён: ${site.updatedAt}</div>
+                </div>
+                <div class="card-actions">
+                    <a href="${STUDIO_URL}?projectId=${site.id}" class="btn btn-outline">Открыть в студии</a>
+                    <button class="btn btn-danger" onclick="deleteSite('${site.id}')" title="Удалить">✕</button>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    // Создание нового сайта и переход в студию
+    function createNewSite() {
+        const name = prompt("Введите название нового сайта:", "Новый проект");
+        if (!name) return; // Если нажали Отмена
+
+        const newSite = {
+            id: "site-" + Date.now(),
+            name: name.trim(),
+            updatedAt: new Date().toLocaleDateString("ru-RU")
+        };
+
+        const sites = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        sites.unshift(newSite);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sites));
+
+        // Перенаправляем в студию с передачей ID проекта в URL
+        window.location.href = `${STUDIO_URL}?projectId=${newSite.id}&name=${encodeURIComponent(newSite.name)}`;
+    }
+
+    // Удаление сайта
+    function deleteSite(id) {
+        if (!confirm("Точно удалить этот проект из списка?")) return;
+        let sites = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        sites = sites.filter(site => site.id !== id);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sites));
+        loadSites();
+    }
+
+    // Защита от XSS в названиях
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Запуск
+    loadSites();
+</script>
+</body>
+</html>
